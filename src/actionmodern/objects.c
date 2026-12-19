@@ -418,13 +418,6 @@ void setProperty(SWFAppContext* app_context, ASObject* this, u32 string_id, cons
 				release_old = true;
 				old_obj = (ASObject*) p->value.value;
 			}
-			
-			// Free old string if it owned memory
-			else if (p->value.type == ACTION_STACK_VALUE_STRING &&
-					 p->value.owns_memory)
-			{
-				FREE(p->value.str);
-			}
 		});
 		
 		OBJ_LOCK_WRITE(this,

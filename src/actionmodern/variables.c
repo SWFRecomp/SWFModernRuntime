@@ -8,20 +8,35 @@
 
 #define VAL(type, x) *((type*) x)
 
+void addStr(SWFAppContext* app_context, char* str, size_t str_size)
+{
+	String* str_element = HALLOC(sizeof(String) + str_size + 1);
+	memcpy(str_element->str, str, str_size + 1);
+	str_element->str_size = str_size;
+	
+	SVEC_PUSH(&app_context->all_strings, str_element);
+}
+
 void initMap(SWFAppContext* app_context)
 {
 	app_context->var_ctx.var_map = hashmap_create();
 	app_context->var_ctx.next_str_id = app_context->max_string_id;
 	
-	for (size_t i = 0; i < app_context->max_string_id; ++i)
+	SVEC_INIT(&app_context->all_strings);
+	SVEC_BUMP(&app_context->all_strings);
+	
+	for (size_t i = 1; i < app_context->max_string_id; ++i)
 	{
-		hashmap_set(app_context->var_ctx.var_map, app_context->str_table[i], app_context->str_len_table[i], i);
+		char* str = app_context->str_table[i];
+		size_t str_size = app_context->str_len_table[i];
+		
+		addStr(app_context, str, str_size);
+		hashmap_set(app_context->var_ctx.var_map, str, str_size, i);
 	}
 }
 
 void freeMap(SWFAppContext* app_context)
 {
-	// Free hashmap
 	hashmap_free(app_context->var_ctx.var_map);
 }
 
@@ -37,6 +52,7 @@ u32 getStringId(SWFAppContext* app_context, char* str, size_t str_size)
 	id = app_context->var_ctx.next_str_id;
 	app_context->var_ctx.next_str_id += 1;
 	
+	addStr(app_context, str, str_size);
 	hashmap_set(app_context->var_ctx.var_map, str, str_size, id);
 	
 	return (u32) id;

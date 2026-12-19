@@ -27,6 +27,7 @@ typedef struct
 	u32* tris;
 	
 	u32 bitmap_at;
+	bool is_textfield;
 	
 	f64 _rotation;
 	f64 _x;
@@ -41,6 +42,7 @@ typedef struct
 void MovieClip_new(SWFAppContext* app_context, ASObject* this, u32 num_args);
 
 ASObject* MovieClip_create(SWFAppContext* app_context);
+void MovieClip_setExtData(SWFAppContext* app_context, ASObject* this);
 void MovieClip_applyTransformsParents(SWFAppContext* app_context, ASObject* this, f32* mat);
 void MovieClip_placeObject2_internal(SWFAppContext* app_context, ASObject* this, u32 depth, u32 char_id, u32 transform_id);
 

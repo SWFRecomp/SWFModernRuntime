@@ -28,6 +28,8 @@ typedef struct SWFAppContext
 	
 	size_t dictionary_capacity;
 	
+	SwapVector all_strings;
+	
 	char** str_table;
 	u32* str_len_table;
 	

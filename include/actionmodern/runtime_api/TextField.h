@@ -15,6 +15,7 @@ typedef struct
 	bool multiline;
 	bool selectable;
 	u32 recompSize;
+	u32 text;
 	u32 textColor;
 	bool wordWrap;
 } TextFieldData;

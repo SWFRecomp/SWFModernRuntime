@@ -310,6 +310,13 @@ void initActionsAS2(SWFAppContext* app_context)
 	getPropertyVar(app_context, tf_ctor, STR_ID_PROTOTYPE, NULL, 0, &tf_proto_v);
 	ASObject* tf_proto = tf_proto_v.object;
 	app_context->TextField_prototype = tf_proto;
+	
+	ActionVar RecompInit_v;
+	getPropertyVar(app_context, _GLOBAL, STR_ID_RecompInit, NULL, 0, &RecompInit_v);
+	ASObject* RecompInit = RecompInit_v.object;
+	
+	getAndCallMethod(app_context, RecompInit, STR_ID_init, 0);
+	POP();
 }
 
 void freeActions(SWFAppContext* app_context)
@@ -402,11 +409,7 @@ void pushVar(SWFAppContext* app_context, ActionVar* var)
 	{
 		case ACTION_STACK_VALUE_STRING:
 		{
-			// Use heap pointer if variable owns memory, otherwise use numeric_value as pointer
-			char* str_ptr = var->owns_memory ?
-				var->str :
-				(char*) var->value;
-				
+			char* str_ptr = var->str;
 			PUSH_STR_ID(str_ptr, var->string_id, var->str_size);
 			
 			break;
@@ -446,15 +449,18 @@ void peekConvert(SWFAppContext* app_context, ActionVar* var)
 			
 			if (STACK_TOP_OWNS_MEM != 0)
 			{
-				var->str = HALLOC(STACK_TOP_N + 1);
-				var->owns_memory = true;
-				memcpy(var->str, &STACK_TOP_VALUE, STACK_TOP_N + 1);
+				char* stack_str = (char*) &STACK_TOP_VALUE;
+				u32 id = getStringId(app_context, stack_str, STACK_TOP_N);
+				
+				String* str = (String*) app_context->all_strings.data[id];
+				
+				var->str = str->str;
+				var->string_id = id;
 			}
 			
 			else
 			{
 				var->value = STACK_TOP_VALUE;
-				var->owns_memory = false;
 			}
 			
 			break;
@@ -561,7 +567,6 @@ void peekSecondVar(SWFAppContext* app_context, ActionVar* var)
 	else if (STACK_SECOND_TOP_TYPE == ACTION_STACK_VALUE_STRING)
 	{
 		var->value = STACK_SECOND_TOP_VALUE;
-		var->owns_memory = false;
 		var->string_id = STACK_SECOND_TOP_ID;
 	}
 	
@@ -733,7 +738,7 @@ void mergeString(SWFAppContext* app_context)
 	
 	if (STACK_TOP_ID == 0)
 	{
-		STACK_TOP_ID = getStringId(app_context, STACK_TOP_OWNS_MEM ? (char*) &STACK_TOP_OWNS_MEM : (char*) STACK_TOP_VALUE, STACK_TOP_N);
+		STACK_TOP_ID = getStringId(app_context, STACK_TOP_OWNS_MEM ? (char*) &STACK_TOP_VALUE : (char*) STACK_TOP_VALUE, STACK_TOP_N);
 		return;
 	}
 	
@@ -3069,9 +3074,7 @@ void actionInitObject(SWFAppContext* app_context)
 		
 		// Handle string name
 		string_id = name_var.string_id;
-		name = name_var.owns_memory ?
-			name_var.str :
-			(const char*) name_var.value;
+		name = name_var.str;
 		name_length = name_var.str_size;
 		
 		// Store property using the object API

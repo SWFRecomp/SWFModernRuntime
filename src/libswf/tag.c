@@ -7,6 +7,7 @@
 #include <MovieClip.h>
 #include <BitmapData.h>
 #include <ColorTransform.h>
+#include <TextField.h>
 #include <flashbang.h>
 #include <heap.h>
 #include <utils.h>

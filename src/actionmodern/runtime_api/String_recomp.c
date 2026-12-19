@@ -37,7 +37,6 @@ void String_new(SWFAppContext* app_context, ASObject* this, u32 num_args)
 		str->str = NULL;
 		str->str_size = 0;
 		str->string_id = 0;
-		str->owns_memory = false;
 	}
 	
 	RETURN_VOID();

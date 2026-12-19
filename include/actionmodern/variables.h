@@ -13,6 +13,12 @@ typedef enum
 
 typedef struct
 {
+	size_t str_size;
+	char str[];
+} String;
+
+typedef struct
+{
 	void* var_map;
 	size_t next_str_id;
 } VarCtx;
@@ -28,7 +34,6 @@ typedef struct
 		{
 			u32 str_size;
 			u32 string_id;
-			bool owns_memory;
 		};
 	};
 	

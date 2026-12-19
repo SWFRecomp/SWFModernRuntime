@@ -34,11 +34,19 @@ ASObject* MovieClip_create(SWFAppContext* app_context)
 	setProperty(app_context, this, STR_ID_CONSTRUCTOR, NULL, 0, &ctor_v);
 	
 	this->extra_data = HALLOC(sizeof(MovieClipData));
+	EXTDATA(base.type) = NATIVE_MOVIECLIP;
+	MovieClip_setExtData(app_context, this);
 	
+	return this;
+}
+
+void MovieClip_setExtData(SWFAppContext* app_context, ASObject* this)
+{
 	EXTDATA(char_id) = 0;
 	
 	EXTDATA(has_tris) = false;
 	EXTDATA(bitmap_at) = 0;
+	EXTDATA(is_textfield) = false;
 	
 	EXTDATA(_parent) = NULL;
 	EXTDATA(parent_depth) = 0;
@@ -48,6 +56,7 @@ ASObject* MovieClip_create(SWFAppContext* app_context)
 	EXTDATA(_xscale) = 100.0;
 	EXTDATA(_yscale) = 100.0;
 	EXTDATA(transform) = NULL;
+	EXTDATA(_visible) = true;
 	
 	size_t capacity = 8;
 	
@@ -59,8 +68,6 @@ ASObject* MovieClip_create(SWFAppContext* app_context)
 	{
 		EXTDATA(children)[i] = NULL;
 	}
-	
-	return this;
 }
 
 void MovieClip_growChildren_internal(SWFAppContext* app_context, ASObject* this, u32 depth)
@@ -284,7 +291,7 @@ void MovieClip_attachBitmap(SWFAppContext* app_context, ASObject* this, u32 num_
 	RETURN_VOID();
 }
 
-ASObject* MovieClip_createTextField_internal(SWFAppContext* app_context, ASObject* this, ActionVar* name_v)
+ASObject* MovieClip_createTextField_internal(SWFAppContext* app_context, ASObject* this, ActionVar* name_v, u32 depth)
 {
 	ASObject* tf = TextField_create(app_context);
 	
@@ -293,8 +300,12 @@ ASObject* MovieClip_createTextField_internal(SWFAppContext* app_context, ASObjec
 	tf_v.object = tf;
 	
 	setProperty(app_context, this, name_v->string_id, name_v->str, name_v->str_size, &tf_v);
+	MovieClip_setChild_internal(app_context, this, depth, tf);
 	
-	MovieClip_setChild_internal(app_context, this, EXTDATA(max_depth) + 1, tf);
+	if (depth > EXTDATA(max_depth))
+	{
+		EXTDATA(max_depth) = depth;
+	}
 	
 	return tf;
 }
@@ -304,11 +315,21 @@ void MovieClip_createTextField(SWFAppContext* app_context, ASObject* this, u32 n
 	ActionVar name_v;
 	popVar(app_context, &name_v);
 	
-	ASObject* tf = MovieClip_createTextField_internal(app_context, this, &name_v);
+	ActionVar depth_v;
+	popVar(app_context, &depth_v);
 	
+	releaseObjectVar(app_context, &depth_v);
+	toNumber(app_context, &depth_v);
+	popVar(app_context, &depth_v);
+	
+	u32 depth = (u32) depth_v.f64;
+	
+	ASObject* tf = MovieClip_createTextField_internal(app_context, this, &name_v, depth);
+	
+	releaseObjectVar(app_context, &depth_v);
 	releaseObjectVar(app_context, &name_v);
 	
-	DISCARD_ARGS(num_args - 1);
+	DISCARD_ARGS(num_args - 2);
 	
 	PUSH_OBJ(tf);
 }
@@ -445,12 +466,13 @@ bool MovieClip_getMember(SWFAppContext* app_context, ASObject* this, u32 string_
 			break;
 		}
 		
-		//~ case STR_ID__visible:
-		//~ {
-			//~ UNIMPLEMENTED("MovieClip _visible");
+		case STR_ID__visible:
+		{
+			out_v->type = ACTION_STACK_VALUE_BOOLEAN;
+			out_v->b = EXTDATA(_visible);
 			
-			//~ break;
-		//~ }
+			break;
+		}
 		
 		default:
 		{
@@ -532,12 +554,12 @@ bool MovieClip_setMember(SWFAppContext* app_context, ASObject* this, u32 string_
 			break;
 		}
 		
-		//~ case STR_ID__visible:
-		//~ {
-			//~ UNIMPLEMENTED("MovieClip _visible");
+		case STR_ID__visible:
+		{
+			EXTDATA(_visible) = v->b;
 			
-			//~ break;
-		//~ }
+			break;
+		}
 		
 		default:
 		{

@@ -9,6 +9,8 @@
 void TextField_init(SWFAppContext* app_context, ASObject* this)
 {
 	this->extra_data = HALLOC(sizeof(TextFieldData));
+	
+	MovieClip_setExtData(app_context, this);
 	EXTDATA(mc_base.base.type) = NATIVE_TEXTFIELD;
 	
 	ActionVar proto_v;
@@ -21,10 +23,15 @@ void TextField_init(SWFAppContext* app_context, ASObject* this)
 	ctor_v.object = app_context->TextField_constructor;
 	setProperty(app_context, this, STR_ID_CONSTRUCTOR, NULL, 0, &ctor_v);
 	
-	EXTDATA(mc_base._visible) = true;
+	EXTDATA(mc_base.is_textfield) = true;
+	
 	EXTDATA(embedFonts) = false;
+	EXTDATA(recompFont) = 0;
 	EXTDATA(multiline) = false;
 	EXTDATA(selectable) = true;
+	EXTDATA(recompSize) = 0;
+	EXTDATA(text) = 0;
+	EXTDATA(textColor) = 0;
 	EXTDATA(wordWrap) = false;
 }
 
@@ -34,22 +41,6 @@ ASObject* TextField_create(SWFAppContext* app_context)
 	TextField_init(app_context, this);
 	
 	return this;
-}
-
-void recompTextField(SWFAppContext* app_context, ASObject* this, u32 num_args)
-{
-	ActionVar tf_v;
-	popVar(app_context, &tf_v);
-	
-	this = tf_v.object;
-	
-	TextField_init(app_context, this);
-	
-	releaseObjectVar(app_context, &tf_v);
-	
-	DISCARD_ARGS(num_args - 1);
-	
-	RETURN_VOID();
 }
 
 bool TextField_getMember(SWFAppContext* app_context, ASObject* this, u32 string_id, ActionVar* out_v)
@@ -99,6 +90,13 @@ bool TextField_getMember(SWFAppContext* app_context, ASObject* this, u32 string_
 		{
 			out_v->type = ACTION_STACK_VALUE_INT;
 			out_v->u32 = EXTDATA(recompSize);
+			
+			break;
+		}
+		
+		case STR_ID_text:
+		{
+			setStringFromId(app_context, out_v, EXTDATA(text));
 			
 			break;
 		}
@@ -170,6 +168,13 @@ bool TextField_setMember(SWFAppContext* app_context, ASObject* this, u32 string_
 		case STR_ID_recompSize:
 		{
 			EXTDATA(recompSize) = v->u32;
+			
+			break;
+		}
+		
+		case STR_ID_text:
+		{
+			EXTDATA(text) = v->string_id;
 			
 			break;
 		}
