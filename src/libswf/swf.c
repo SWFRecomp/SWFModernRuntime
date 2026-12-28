@@ -12,8 +12,6 @@ size_t next_frame;
 int manual_next_frame;
 ActionVar* temp_val;
 
-Character* dictionary = NULL;
-
 u16 swfGetExportedChar(SWFAppContext* app_context, u32 string_id)
 {
 	u16 char_id = 0;
@@ -53,15 +51,7 @@ void swfSleepToNextFrame(SWFAppContext* app_context)
 		s32 diff = get_elapsed_ms() - app_context->last_frame;
 		s32 delay = 7 - diff;
 		
-		while (true)
-		{
-			if ((s32) (get_elapsed_ms() - app_context->last_frame) > delay)
-			{
-				break;
-			}
-			
-			recomp_sleep(0);
-		}
+		recomp_sleep(delay);
 	}
 	
 	app_context->last_frame = get_elapsed_ms();
@@ -129,8 +119,7 @@ void swfStart(SWFAppContext* app_context)
 	
 	recomp_init_utils(app_context);
 	
-	dictionary = HALLOC(INITIAL_DICTIONARY_CAPACITY*sizeof(Character));
-	
+	app_context->dictionary = HALLOC(INITIAL_DICTIONARY_CAPACITY*sizeof(Character));
 	app_context->dictionary_capacity = INITIAL_DICTIONARY_CAPACITY;
 	
 	STACK = (char*) HALLOC(INITIAL_STACK_SIZE);
@@ -167,7 +156,7 @@ void swfStart(SWFAppContext* app_context)
 	
 	FREE(STACK);
 	
-	FREE(dictionary);
+	FREE(app_context->dictionary);
 	
 	recomp_deinit_utils(app_context);
 	

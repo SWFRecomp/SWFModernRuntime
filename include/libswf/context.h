@@ -1,5 +1,6 @@
 #pragma once
 
+#include <character.h>
 #include <object_struct.h>
 #include <variables.h>
 #include <swap_vector.h>
@@ -26,6 +27,7 @@ typedef struct SWFAppContext
 	
 	frame_func* frame_funcs;
 	
+	Character* dictionary;
 	size_t dictionary_capacity;
 	
 	SwapVector all_strings;
@@ -91,7 +93,7 @@ typedef struct SWFAppContext
 	ASObject* BitmapData_constructor;
 	
 	size_t exported_chars_count;
-	u16* exported_char_ids;
+	u32* exported_char_ids;
 	u32* exported_string_ids;
 	
 	void* fbc;
@@ -100,8 +102,8 @@ typedef struct SWFAppContext
 	size_t bitmap_highest_w;
 	size_t bitmap_highest_h;
 	
-	u16* bitmap_char_ids;
-	u16* bitmap_ids;
+	u32* bitmap_char_ids;
+	u32* bitmap_ids;
 	
 	bool shape_data_exists;
 	

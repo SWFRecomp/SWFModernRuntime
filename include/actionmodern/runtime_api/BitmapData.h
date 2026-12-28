@@ -9,11 +9,11 @@ typedef struct
 {
 	BaseExtData base;
 	
-	u16 char_id;
+	u32 char_id;
 	ASObject* _parent;
 	size_t parent_depth;
 	
-	u16 bitmap_id;
+	u32 bitmap_id;
 	
 	u32 width;
 	u32 height;

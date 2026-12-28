@@ -74,7 +74,6 @@ void BitmapData_loadBitmap(SWFAppContext* app_context, ASObject* this, u32 num_a
 	u16 char_id = swfGetExportedChar(app_context, bitmap_string_id);
 	
 	ASObject* bitmap = BitmapData_create(app_context);
-	bitmap->extra_data = HALLOC(sizeof(BitmapData));
 	EXTDATA_OF(bitmap, char_id) = char_id;
 	
 	u16 bitmap_id = swfGetBitmapId(app_context, char_id);

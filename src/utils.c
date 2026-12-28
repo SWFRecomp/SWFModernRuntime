@@ -60,14 +60,17 @@ void grow_ptr_far(SWFAppContext* app_context, char** ptr, size_t* capacity_ptr, 
 #pragma comment(lib, "winmm.lib")
 #pragma comment(lib, "dwmapi.lib")
 
-// windows-only machine-specific global:
+// windows-only machine-specific globals:
 LARGE_INTEGER counter_frequency;
+HANDLE timer;
 
 void recomp_init_utils(SWFAppContext* app_context)
 {
 	QueryPerformanceFrequency(&counter_frequency);
 	
 	timeBeginPeriod(1);
+	
+	timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
 }
 
 void recomp_sync_window(SWFAppContext* app_context)
@@ -78,6 +81,8 @@ void recomp_sync_window(SWFAppContext* app_context)
 void recomp_deinit_utils(SWFAppContext* app_context)
 {
 	timeEndPeriod(1);
+	
+	CloseHandle(timer);
 }
 
 u32 get_elapsed_ms()
@@ -92,7 +97,11 @@ u32 get_elapsed_ms()
 
 void recomp_sleep(u32 ms)
 {
-	Sleep(ms);
+	LARGE_INTEGER due_time;
+	due_time.QuadPart = -((LONGLONG) (delay*10000.0));
+	
+	SetWaitableTimer(timer, &due_time, 0, NULL, NULL, FALSE);
+	WaitForSingleObject(timer, INFINITE);
 }
 
 int getpagesize()

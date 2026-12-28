@@ -13,34 +13,6 @@
 #define SP (app_context->sp)
 #define OLDSP (app_context->oldSP)
 
-typedef enum
-{
-	CHAR_TYPE_SHAPE,
-	CHAR_TYPE_TEXT,
-} CharacterType;
-
-typedef struct
-{
-	CharacterType type;
-	union
-	{
-		// DefineShape
-		struct
-		{
-			u32 shape_offset;
-			u32 size;
-		};
-		// DefineText
-		struct
-		{
-			u32 text_start;
-			u32 text_size;
-			u32 transform_start;
-			u32 cxform_id;
-		};
-	};
-} Character;
-
 typedef struct
 {
 	u32 char_id;

@@ -83,7 +83,7 @@ void tagShowFrame(SWFAppContext* app_context)
 		{
 			u32 transform_id = MC_EXTDATA_OF(disp_obj, transform_id);
 			
-			Character* ch = &dictionary[char_id];
+			Character* ch = &app_context->dictionary[char_id];
 			
 			switch (ch->type)
 			{
@@ -386,22 +386,30 @@ void tagShowFrame(SWFAppContext* app_context)
 
 void tagDefineShape(SWFAppContext* app_context, CharacterType type, u32 char_id, u32 shape_offset, u32 shape_size)
 {
-	ENSURE_SIZE(dictionary, char_id, app_context->dictionary_capacity, sizeof(Character));
+	ENSURE_SIZE(app_context->dictionary, char_id, app_context->dictionary_capacity, sizeof(Character));
 	
-	dictionary[char_id].type = type;
-	dictionary[char_id].shape_offset = shape_offset;
-	dictionary[char_id].size = shape_size;
+	app_context->dictionary[char_id].type = type;
+	app_context->dictionary[char_id].shape_offset = shape_offset;
+	app_context->dictionary[char_id].size = shape_size;
+}
+
+void tagDefineFont(SWFAppContext* app_context, u32 char_id, u16* code_table)
+{
+	ENSURE_SIZE(app_context->dictionary, char_id, app_context->dictionary_capacity, sizeof(Character));
+	
+	app_context->dictionary[char_id].type = CHAR_TYPE_FONT;
+	app_context->dictionary[char_id].code_table = code_table;
 }
 
 void tagDefineText(SWFAppContext* app_context, u32 char_id, u32 text_start, u32 text_size, u32 transform_start, u32 cxform_id)
 {
-	ENSURE_SIZE(dictionary, char_id, app_context->dictionary_capacity, sizeof(Character));
+	ENSURE_SIZE(app_context->dictionary, char_id, app_context->dictionary_capacity, sizeof(Character));
 	
-	dictionary[char_id].type = CHAR_TYPE_TEXT;
-	dictionary[char_id].text_start = text_start;
-	dictionary[char_id].text_size = text_size;
-	dictionary[char_id].transform_start = transform_start;
-	dictionary[char_id].cxform_id = cxform_id;
+	app_context->dictionary[char_id].type = CHAR_TYPE_TEXT;
+	app_context->dictionary[char_id].text_start = text_start;
+	app_context->dictionary[char_id].text_size = text_size;
+	app_context->dictionary[char_id].transform_start = transform_start;
+	app_context->dictionary[char_id].cxform_id = cxform_id;
 }
 
 void tagPlaceObject2(SWFAppContext* app_context, u32 depth, u32 char_id, u32 transform_id)
