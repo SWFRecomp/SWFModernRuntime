@@ -277,7 +277,7 @@ void tagShowFrame(SWFAppContext* app_context)
 				{
 					u32 glyph_offset;
 					
-					for (int j = 0; j < 243; ++j)
+					for (int j = 0; j < f->num_glyphs; ++j)
 					{
 						if (f->code_table[j] == text->str[i])
 						{
@@ -442,11 +442,12 @@ void tagDefineShape(SWFAppContext* app_context, CharacterType type, u32 char_id,
 	app_context->dictionary[char_id].size = shape_size;
 }
 
-void tagDefineFont(SWFAppContext* app_context, u32 char_id, u16* code_table)
+void tagDefineFont(SWFAppContext* app_context, u32 char_id, u32 num_glyphs, u16* code_table)
 {
 	ENSURE_SIZE(app_context->dictionary, char_id, app_context->dictionary_capacity, sizeof(Character));
 	
 	app_context->dictionary[char_id].type = CHAR_TYPE_FONT;
+	app_context->dictionary[char_id].num_glyphs = num_glyphs;
 	app_context->dictionary[char_id].code_table = code_table;
 }
 

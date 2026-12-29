@@ -25,6 +25,7 @@ typedef struct
 		// DefineFont
 		struct
 		{
+			u32 num_glyphs;
 			u16* code_table;
 		};
 		// DefineText
