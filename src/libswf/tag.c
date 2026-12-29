@@ -265,6 +265,57 @@ void tagShowFrame(SWFAppContext* app_context)
 				UninvTask* ut = SVEC_GET_TOP(&app_context->uninv_tasks, UninvTask);
 				ut->offset = uninv_offset;
 			}
+			
+			if (MC_EXTDATA_OF(disp_obj, is_textfield))
+			{
+				String* text = (String*) app_context->all_strings.data[TF_EXTDATA_OF(disp_obj, text)];
+				u32 font_id = swfGetExportedChar(app_context, TF_EXTDATA_OF(disp_obj, recompFont));
+				
+				Character* f = &app_context->dictionary[font_id];
+				
+				for (int i = 0; i < text->str_size; ++i)
+				{
+					u32 glyph_offset;
+					
+					for (int j = 0; j < 243; ++j)
+					{
+						if (f->code_table[j] == text->str[i])
+						{
+							glyph_offset = j;
+							break;
+						}
+					}
+					
+					u32* glyph = &app_context->glyph_data[2*glyph_offset];
+					
+					SVEC_BUMP(&app_context->draw_tasks);
+					DrawTask* dt = SVEC_GET_TOP(&app_context->draw_tasks, DrawTask);
+					
+					dt->has_extra_transform_id = true;
+					dt->extra_transform_id = 1 + i;
+					
+					dt->has_extra_cxform_id = false;
+					
+					dt->has_extra_cxform = true;
+					
+					dt->colorTransform[0] = 1.0f;
+					dt->colorTransform[1] = 0.0f;
+					dt->colorTransform[2] = 0.0f;
+					dt->colorTransform[3] = 1.0f;
+					
+					dt->colorTransform[4] = 0.0f;
+					dt->colorTransform[5] = 0.0f;
+					dt->colorTransform[6] = 0.0f;
+					dt->colorTransform[7] = 0.0f;
+					
+					dt->offset = glyph[0];
+					dt->count = glyph[1];
+					dt->transform_id = 36;
+					
+					dt->has_extra_transform = true;
+					dt->obj = disp_obj;
+				}
+			}
 		}
 	}
 	
@@ -283,9 +334,7 @@ void tagShowFrame(SWFAppContext* app_context)
 			
 			flashbang_upload_vertices(app_context->fbc, vt->tris, vt->offset, vt->count);
 			
-			bool free_after = vt->free_after;
-			
-			if (free_after)
+			if (vt->free_after)
 			{
 				FREE(vt->tris);
 			}
