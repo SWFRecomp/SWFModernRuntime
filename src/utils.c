@@ -98,7 +98,7 @@ u32 get_elapsed_ms()
 void recomp_sleep(u32 ms)
 {
 	LARGE_INTEGER due_time;
-	due_time.QuadPart = -((LONGLONG) (delay*10000.0));
+	due_time.QuadPart = -((LONGLONG) (ms*10000.0));
 	
 	SetWaitableTimer(timer, &due_time, 0, NULL, NULL, FALSE);
 	WaitForSingleObject(timer, INFINITE);

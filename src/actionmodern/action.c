@@ -2026,7 +2026,8 @@ void actionGetVariable(SWFAppContext* app_context)
 	POP();
 	
 	// Get variable (fast path for constant strings)
-	ActionVar propVal;
+	ASProperty* p = NULL;
+	ASObject* scope_obj;
 	
 	switch (string_id)
 	{
@@ -2049,9 +2050,14 @@ void actionGetVariable(SWFAppContext* app_context)
 			// Constant string - use scope object (O(lg(n)))
 			for (u32 i = app_context->scope_top_obj; i < MAX_SCOPE_DEPTH; --i)
 			{
-				getPropertyVar(app_context, app_context->scope_chain[i], string_id, var_name, var_name_len, &propVal);
+				scope_obj = app_context->scope_chain[i];
 				
-				if (!IS_UNDEFINED(propVal))
+				OBJ_LOCK_READ(scope_obj,
+				{
+					p = getProperty(app_context, scope_obj, string_id, var_name, var_name_len);
+				});
+				
+				if (p != NULL)
 				{
 					break;
 				}
@@ -2061,10 +2067,10 @@ void actionGetVariable(SWFAppContext* app_context)
 		}
 	}
 	
-	if (!IS_UNDEFINED(propVal))
+	if (p != NULL)
 	{
 		// Push variable value to stack
-		PUSH_VAR(&propVal);
+		PUSH_VAR(&p->value);
 	}
 	
 	else
@@ -2090,7 +2096,7 @@ void actionSetVariable(SWFAppContext* app_context)
 	
 	POP();
 	
-	ActionVar propVal;
+	ASProperty* p = NULL;
 	ASObject* scope_obj;
 	
 	switch (string_id)
@@ -2118,9 +2124,12 @@ void actionSetVariable(SWFAppContext* app_context)
 			{
 				scope_obj = app_context->scope_chain[i];
 				
-				getPropertyVar(app_context, scope_obj, string_id, var_name, var_name_len, &propVal);
+				OBJ_LOCK_READ(scope_obj,
+				{
+					p = getProperty(app_context, scope_obj, string_id, var_name, var_name_len);
+				});
 				
-				if (!IS_UNDEFINED(propVal))
+				if (p != NULL)
 				{
 					break;
 				}
@@ -2130,15 +2139,15 @@ void actionSetVariable(SWFAppContext* app_context)
 		}
 	}
 	
-	if (!IS_UNDEFINED(propVal))
+	if (p != NULL)
 	{
 		bool should_release = false;
 		ASObject* old_obj;
 		
-		if (IS_OBJ(propVal))
+		if (IS_OBJ(p->value))
 		{
 			should_release = true;
-			old_obj = propVal.object;
+			old_obj = p->value.object;
 		}
 		
 		if (IS_OBJ(value))

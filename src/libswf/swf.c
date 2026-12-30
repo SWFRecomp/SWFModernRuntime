@@ -51,7 +51,10 @@ void swfSleepToNextFrame(SWFAppContext* app_context)
 		s32 diff = get_elapsed_ms() - app_context->last_frame;
 		s32 delay = 7 - diff;
 		
-		recomp_sleep(delay);
+		if (delay > 0)
+		{
+			recomp_sleep(delay);
+		}
 	}
 	
 	app_context->last_frame = get_elapsed_ms();
