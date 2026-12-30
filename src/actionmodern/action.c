@@ -46,24 +46,21 @@ void initActions(SWFAppContext* app_context)
 	retainObject(app_context->_root);
 	app_context->scope_chain[1] = app_context->_root;
 	
-	app_context->scope_chain[2] = allocObject(app_context);
-	retainObject(app_context->scope_chain[2]);
-	
-	app_context->scope_registers[2] = HALLOC(4*sizeof(ActionVar));
+	app_context->scope_registers[1] = HALLOC(4*sizeof(ActionVar));
 	
 	for (u32 i = 0; i < 4; ++i)
 	{
-		app_context->scope_registers[2][i].type = ACTION_STACK_VALUE_UNDEFINED;
+		app_context->scope_registers[1][i].type = ACTION_STACK_VALUE_UNDEFINED;
 	}
 	
 	ActionVar root_v;
 	root_v.type = ACTION_STACK_VALUE_OBJECT;
 	root_v.object = app_context->_root;
 	
-	setProperty(app_context, app_context->scope_chain[2], STR_ID_THIS, NULL, 0, &root_v);
+	setProperty(app_context, app_context->scope_chain[1], STR_ID_THIS, NULL, 0, &root_v);
 	
 	// initialize all other scope objects
-	for (int i = 3; i < MAX_SCOPE_DEPTH; ++i)
+	for (int i = 2; i < MAX_SCOPE_DEPTH; ++i)
 	{
 		app_context->scope_chain[i] = allocObject(app_context);
 		retainObject(app_context->scope_chain[i]);
@@ -2171,7 +2168,7 @@ void actionSetVariable(SWFAppContext* app_context)
 	
 	else
 	{
-		setProperty(app_context, app_context->scope_chain[2], string_id, var_name, var_name_len, &value);
+		setProperty(app_context, app_context->_root, string_id, var_name, var_name_len, &value);
 	}
 	
 	release_value:

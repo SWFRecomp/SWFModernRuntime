@@ -6,7 +6,7 @@
 #include <swap_vector.h>
 #include <utils_lock.h>
 
-#define MAX_SCOPE_DEPTH 18
+#define MAX_SCOPE_DEPTH 17
 
 typedef struct SWFAppContext SWFAppContext;
 
