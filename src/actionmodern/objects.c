@@ -8,6 +8,7 @@
 #include <Array.h>
 #include <Function.h>
 #include <MovieClip.h>
+#include <TextField.h>
 #include <Sound.h>
 #include <heap.h>
 #include <utils.h>
