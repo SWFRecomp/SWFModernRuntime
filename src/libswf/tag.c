@@ -476,6 +476,14 @@ void tagDefineText(SWFAppContext* app_context, u32 char_id, u32 text_start, u32 
 	app_context->dictionary[char_id].cxform_id = cxform_id;
 }
 
+void defineBitmapChar(SWFAppContext* app_context, u32 char_id, u32 bitmap_id)
+{
+	ENSURE_SIZE(app_context->dictionary, char_id, app_context->dictionary_capacity, sizeof(Character));
+	
+	app_context->dictionary[char_id].type = CHAR_TYPE_BITMAP;
+	app_context->dictionary[char_id].bitmap_id = bitmap_id;
+}
+
 void tagPlaceObject2(SWFAppContext* app_context, u32 depth, u32 char_id, u32 transform_id)
 {
 	MovieClip_placeObject2_internal(app_context, app_context->_root, depth, char_id, transform_id);
