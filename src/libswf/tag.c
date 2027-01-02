@@ -8,6 +8,7 @@
 #include <BitmapData.h>
 #include <ColorTransform.h>
 #include <TextField.h>
+#include <TextFormat.h>
 #include <flashbang.h>
 #include <heap.h>
 #include <utils.h>
@@ -269,7 +270,13 @@ void tagShowFrame(SWFAppContext* app_context)
 			if (MC_EXTDATA_OF(disp_obj, is_textfield))
 			{
 				String* text = (String*) app_context->all_strings.data[TF_EXTDATA_OF(disp_obj, text)];
-				u32 font_id = swfGetExportedChar(app_context, TF_EXTDATA_OF(disp_obj, recompFont));
+				u32 font_name = TF_EXTDATA_OF(disp_obj, recompFont);
+				u32 font_id = swfGetExportedChar(app_context, font_name);
+				
+				if (UNLIKELY(font_id == 0))
+				{
+					EXC_ARG("while drawing a TextField, the font \"%s\" was not found\n", GET_STR(font_name)->str);
+				}
 				
 				Character* f = &app_context->dictionary[font_id];
 				
@@ -298,15 +305,22 @@ void tagShowFrame(SWFAppContext* app_context)
 					
 					dt->has_extra_cxform = true;
 					
-					dt->colorTransform[0] = 1.0f;
+					ASObject* tfo = TF_EXTDATA_OF(disp_obj, format);
+					u32 color = TFO_EXTDATA_OF(tfo, color);
+					
+					u8 r = (color >> 16) & 0xFF;
+					u8 g = (color >> 8) & 0xFF;
+					u8 b = color & 0xFF;
+					
+					dt->colorTransform[0] = 0.0f;
 					dt->colorTransform[1] = 0.0f;
 					dt->colorTransform[2] = 0.0f;
-					dt->colorTransform[3] = 1.0f;
+					dt->colorTransform[3] = 0.0f;
 					
-					dt->colorTransform[4] = 0.0f;
-					dt->colorTransform[5] = 0.0f;
-					dt->colorTransform[6] = 0.0f;
-					dt->colorTransform[7] = 0.0f;
+					dt->colorTransform[4] = r/255.0f;
+					dt->colorTransform[5] = g/255.0f;
+					dt->colorTransform[6] = b/255.0f;
+					dt->colorTransform[7] = 1.0f;
 					
 					dt->offset = glyph[0];
 					dt->count = glyph[1];

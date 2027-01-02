@@ -4,6 +4,8 @@
 #include <swf.h>
 #include <stackvalue.h>
 
+#define GET_STR(id) getString(app_context, id)
+
 typedef enum
 {
 	FUNC_TYPE_1 = 1,
@@ -56,6 +58,7 @@ typedef struct
 void initMap(SWFAppContext* app_context);
 void freeMap(SWFAppContext* app_context);
 
+String* getString(SWFAppContext* app_context, u32 string_id);
 u32 getStringId(SWFAppContext* app_context, char* str, size_t str_size);
 void setStringFromId(SWFAppContext* app_context, ActionVar* v, u32 id);
 char* materializeStringList(SWFAppContext* app_context);

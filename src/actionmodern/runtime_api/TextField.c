@@ -1,5 +1,6 @@
 #include <heap.h>
 #include <TextField.h>
+#include <TextFormat.h>
 
 #include <initial_strings_decls.h>
 
@@ -25,6 +26,8 @@ void TextField_init(SWFAppContext* app_context, ASObject* this)
 	
 	EXTDATA(mc_base.is_textfield) = true;
 	
+	EXTDATA(format) = NULL;
+	
 	EXTDATA(embedFonts) = false;
 	EXTDATA(recompFont) = 0;
 	EXTDATA(multiline) = false;
@@ -41,6 +44,51 @@ ASObject* TextField_create(SWFAppContext* app_context)
 	TextField_init(app_context, this);
 	
 	return this;
+}
+
+void recompTextFieldSetNewFormat(SWFAppContext* app_context, ASObject* this, u32 num_args)
+{
+	ActionVar tf_v;
+	popVar(app_context, &tf_v);
+	ActionVar tfo_v;
+	popVar(app_context, &tfo_v);
+	
+	this = tf_v.object;
+	ASObject* tfo = tfo_v.object;
+	
+	ASObject* old_tfo = TF_EXTDATA_OF(this, format);
+	EXTDATA(format) = tfo;
+	
+	if (old_tfo != NULL)
+	{
+		OBJ_LOCK_WRITE(old_tfo,
+		{
+			releaseObject(app_context, old_tfo);
+		});
+	}
+	
+	OBJ_LOCK_WRITE(tfo,
+	{
+		retainObject(tfo);
+	});
+	
+	releaseObjectVar(app_context, &tfo_v);
+	releaseObjectVar(app_context, &tf_v);
+	
+	DISCARD_ARGS(num_args - 2);
+	
+	RETURN_VOID();
+}
+
+void TextField_destroy(SWFAppContext* app_context, ASObject* this)
+{
+	if (EXTDATA(format) != NULL)
+	{
+		OBJ_LOCK_WRITE(EXTDATA(format),
+		{
+			releaseObject(app_context, EXTDATA(format));
+		});
+	}
 }
 
 bool TextField_getMember(SWFAppContext* app_context, ASObject* this, u32 string_id, ActionVar* out_v)

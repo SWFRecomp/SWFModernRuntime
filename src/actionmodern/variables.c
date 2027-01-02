@@ -42,6 +42,11 @@ void freeMap(SWFAppContext* app_context)
 	hashmap_free(app_context->var_ctx.var_map);
 }
 
+String* getString(SWFAppContext* app_context, u32 string_id)
+{
+	return app_context->all_strings.data[string_id];
+}
+
 u32 getStringId(SWFAppContext* app_context, char* str, size_t str_size)
 {
 	uintptr_t id;

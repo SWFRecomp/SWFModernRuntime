@@ -132,6 +132,13 @@ void destroyObject(SWFAppContext* app_context, ASObject* obj)
 			break;
 		}
 		
+		case STR_ID_TextField:
+		{
+			TextField_destroy(app_context, obj);
+			
+			break;
+		}
+		
 		case STR_ID_SOUND:
 		{
 			Sound_destroy(app_context, obj);

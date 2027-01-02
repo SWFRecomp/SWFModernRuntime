@@ -33,6 +33,7 @@ typedef enum
 	STR_ID_GREEN_OFFSET,
 	STR_ID_BLUE_OFFSET,
 	STR_ID_ALPHA_OFFSET,
+	STR_ID_recompTextFieldSetNewFormat,
 	STR_ID_embedFonts,
 	STR_ID_recompFont,
 	STR_ID_multiline,

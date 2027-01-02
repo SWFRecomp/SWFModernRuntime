@@ -10,6 +10,8 @@ typedef struct
 {
 	MovieClipData mc_base;
 	
+	ASObject* format;
+	
 	bool embedFonts;
 	u32 recompFont;
 	bool multiline;
@@ -23,6 +25,7 @@ typedef struct
 void TextField_init(SWFAppContext* app_context, ASObject* this);
 ASObject* TextField_create(SWFAppContext* app_context);
 
-void recompTextField(SWFAppContext* app_context, ASObject* this, u32 num_args);
+void recompTextFieldSetNewFormat(SWFAppContext* app_context, ASObject* this, u32 num_args);
+void TextField_destroy(SWFAppContext* app_context, ASObject* this);
 bool TextField_getMember(SWFAppContext* app_context, ASObject* this, u32 string_id, ActionVar* out_v);
 bool TextField_setMember(SWFAppContext* app_context, ASObject* this, u32 string_id, ActionVar* v);
